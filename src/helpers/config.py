@@ -14,8 +14,13 @@ class Settings(BaseSettings):
     FILE_ALLOWED_EXTENSIONS: list[str] = ["text/plain", "application/pdf"]
     FILE_MAX_SIZE:int=10
 
-    MONGODB_URL: str
-    MONGODB_DATABASE :str
+    # MONGODB_URL: str
+    # MONGODB_DATABASE :str
+    POSTGRES_HOST:str
+    POSTGRES_PORT:int
+    POSTGRES_DB:str
+    POSTGRES_USER:str
+    POSTGRES_PASSWORD:str
 
 
     GENERATION_BACKEND: str
