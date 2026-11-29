@@ -18,3 +18,4 @@ python-dotenv==1.2.4 # Loads database credentials from .env
 SQLAlchemy[asyncio] ==2.1.8
 asyncpg ==0.32.0
 alembic ==1.20.1
+nltk ==3.10.4
