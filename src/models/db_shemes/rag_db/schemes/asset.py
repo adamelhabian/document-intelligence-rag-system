@@ -33,6 +33,8 @@ class Asset(SQLAlchemyBase):
 
 
     project = relationship("Project", back_populates="assets")
+    chunks = relationship("DataChunk", back_populates="asset")
+
 
     # USUALLY we make for foreign keys
     __table_args__ = (
