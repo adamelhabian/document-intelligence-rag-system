@@ -15,6 +15,6 @@ qdrant-client ==1.20.0
 psycopg[binary]==3.3.8 # to connect python to postgreSQ;
 pgvector==0.5.1 # Provides Python integration with the pgvector extension.
 python-dotenv==1.2.4 # Loads database credentials from .env
-SQLAlchemy ==2.1.8
+SQLAlchemy[asyncio] ==2.1.8
 asyncpg ==0.32.0
 alembic ==1.20.1

@@ -175,7 +175,7 @@ class OpenAIProvider(LLMInterface):
         # assistant	Contains the assistant's previous responses or generated answers.
         return {
             "role": role,
-            "content": self.process_text(prompt)
+            "content": prompt,
         }
     
         

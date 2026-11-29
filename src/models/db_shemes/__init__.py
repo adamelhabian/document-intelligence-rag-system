@@ -3,4 +3,4 @@
 # from .asset import Asset
 # from .data_chunk import RetrievedDocument
 
-from rag_db.schemes import Project,DataChunk,RetrievedDocument,Asset
+from models.db_shemes.rag_db.schemes import Project,DataChunk,RetrievedDocument,Asset
