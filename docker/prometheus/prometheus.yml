@@ -3,6 +3,11 @@ global:
   evaluation_interval: 15s
 
 scrape_configs:
+  - job_name: 'fastapi'
+    static_configs:
+      - targets: ['fastapi:8000']
+    # المسار اللي Prometheus هيطلب منه الـ Metrics بدل المسار الافتراضي /metrics
+    metrics_path: '/TrhBVe_m5gg2002_E5VVqS'
 
   - job_name: 'postgres'
     static_configs:
