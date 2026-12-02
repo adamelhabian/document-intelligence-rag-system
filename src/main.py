@@ -9,9 +9,12 @@ from stores.LLM.templates.template_parser import TemplateParser
 from sqlalchemy.ext.asyncio import create_async_engine,AsyncSession
 from sqlalchemy.orm import sessionmaker
 from stores.vectordb.VectorDBEnums import VectorDBEnums
+from utils.mertics import setup_metrics
 
 
 app=FastAPI()
+
+setup_metrics(app)
 
 
 # connects a FastAPI application to MongoDB when the application starts and closes
