@@ -74,7 +74,25 @@ services:
       - backend
     restart: always
 
-  # Node Exporter for system metrics
+  # Node Exporter for system metrics -> monitor my device resources like cpu , ram , disk , network
+  # then give it to prometheus to save it and prometheus make grafana visualize it
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: node-exporter
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.rootfs=/rootfs"
+      - "--path.sysfs=/host/sys"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+    networks:
+      - backend
+    restart: always
 
   #   PostgreSQL Exporter for Postgres metrics ->gain all info about metrics of postgresssql database and return it in forma
   #  prometheus can read
