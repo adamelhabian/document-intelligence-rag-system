@@ -19,3 +19,6 @@ SQLAlchemy[asyncio] ==2.1.8
 asyncpg ==0.32.0
 alembic ==1.20.1
 nltk ==3.10.4
+prometheus-client ==0.26.0 # Collects application performance metrics (requests, response time, errors) for monitoring with Prometheus.
+starlette-exporter ==0.24.0 # # Exports metrics such as request count, response time, HTTP status codes (200, 404, 500), and request methods (GET, POST) for Prometheus monitoring.
+fastapi-health == 0.4.0
