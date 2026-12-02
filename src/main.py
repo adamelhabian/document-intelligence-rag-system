@@ -8,6 +8,7 @@ from stores.vectordb.VectorDBProviderFactory import VectorDBProviderFactory
 from stores.LLM.templates.template_parser import TemplateParser
 from sqlalchemy.ext.asyncio import create_async_engine,AsyncSession
 from sqlalchemy.orm import sessionmaker
+from stores.vectordb.VectorDBEnums import VectorDBEnums
 
 
 app=FastAPI()
@@ -30,7 +31,10 @@ async def startup_db_client():
                             expire_on_commit=False)
 
     llm_provider_factory = LLMProviderFactory(settings)
-    vectordb_provider_factory=VectorDBProviderFactory(settings)
+    print("Selected Backend:", repr(settings.VECTOR_DB_BACKEND))
+    print("PGVector Enum:", repr(VectorDBEnums.PGVECTOR.value))
+
+    vectordb_provider_factory=VectorDBProviderFactory(settings,db_client=app.db_client)
 
     app.generation_client = llm_provider_factory.create(provider=settings.GENERATION_BACKEND)
     app.generation_client.set_generation_model(model_id = settings.GENERATION_MODEL_ID)
@@ -42,7 +46,7 @@ async def startup_db_client():
 
     app.vectordb_client=vectordb_provider_factory.create(provider=settings.VECTOR_DB_BACKEND)
 
-    app.vectordb_client.connect()
+    await app.vectordb_client.connect()
     app.template_parser=TemplateParser(language=settings.PRIMARY_LANG,
                                        default_language=settings.DEFAULT_LANG)
 
@@ -51,8 +55,8 @@ async def startup_db_client():
     
 @app.on_event("shutdown")
 async def shutdown_db_client():
-    app.db_engine.dispose()
-    app.vectordb_client.disconnect()
+    await app.db_engine.dispose()
+    await app.vectordb_client.disconnect()
 
 
 
