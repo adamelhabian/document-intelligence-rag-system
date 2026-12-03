@@ -13,6 +13,7 @@ from models.AssetModel import AssetModel
 from models.db_shemes import DataChunk, Asset
 from models.enums.AssetTypeEnum import AssetTypeEnum
 from fastapi import Query
+from controllers.NLPController import NLPController
 
 logger = logging.getLogger('uvicorn.error')
 
@@ -22,7 +23,7 @@ data_router = APIRouter(
 )
 
 @data_router.post("/upload/{project_id}")
-async def upload_data(request: Request, project_id: str, file: UploadFile,
+async def upload_data(request: Request, project_id: int, file: UploadFile,
                       app_settings: Settings = Depends(get_settings)):
         
     
@@ -74,7 +75,7 @@ async def upload_data(request: Request, project_id: str, file: UploadFile,
     )
 
     asset_resource = Asset(
-        asset_project_id=project.id,
+        asset_project_id=project.project_id,
         asset_type=AssetTypeEnum.File.value,
         asset_name=file_id,
         asset_size=os.path.getsize(file_path)
@@ -92,7 +93,7 @@ async def upload_data(request: Request, project_id: str, file: UploadFile,
 @data_router.post("/process/{project_id}")
 async def process_endpoint(
     request: Request,
-    project_id: str,
+    project_id: int,
     process_request: ProcessRequest
 ):
     chunk_size = process_request.chunk_size
@@ -106,6 +107,13 @@ async def process_endpoint(
     project = await project_model.get_project_or_create_one(
         project_id=project_id
     )
+    nlp_controller = NLPController(
+        vectordb_client=request.app.vectordb_client,
+        generation_client=request.app.generation_client,
+        embedding_client=request.app.embedding_client,
+        template_parser=request.app.template_parser,
+    )
+
 
     asset_model = await AssetModel.create_instance(
         db_client=request.app.db_client
@@ -114,7 +122,7 @@ async def process_endpoint(
     # Get the files to process
     if process_request.file_id:
         asset_record = await asset_model.get_asset_record(
-            asset_project_id=project.id,
+            asset_project_id=project.project_id,
             asset_name=process_request.file_id
         )
 
@@ -127,17 +135,17 @@ async def process_endpoint(
             )
 
         project_files_ids = {
-            asset_record.id: asset_record.asset_name
+            asset_record.asset_id: asset_record.asset_name
         }
 
     else:
         project_files = await asset_model.get_all_project_assets(
-            asset_project_id=project.id,
+            asset_project_id=project.project_id,
             asset_type=AssetTypeEnum.File.value
         )
 
         project_files_ids = {
-            record.id: record.asset_name
+            record.asset_id: record.asset_name
             for record in project_files
         }
 
@@ -162,8 +170,13 @@ async def process_endpoint(
 
     # Delete existing chunks if reset is requested
     if do_reset == 1:
+        # # delete associated vectors collection
+        collection_name = nlp_controller.create_collection_name(project_id=project.project_id)
+        _ = await request.app.vectordb_client.delete_collection(collection_name=collection_name)
+
+        # delete associated chunk
         await chunk_model.delete_chunks_by_project_id(
-            project_id=project.id
+            project_id=project.project_id
         )
 
     # Process each file
@@ -197,7 +210,7 @@ async def process_endpoint(
                 chunk_text=chunk.page_content,
                 chunk_metadata=chunk.metadata,
                 chunk_order=i + 1,
-                chunk_project_id=project.id,
+                chunk_project_id=project.project_id,
                 chunk_asset_id=asset_id
             )
             for i, chunk in enumerate(file_chunks)
@@ -232,7 +245,7 @@ async def process_endpoint(
 @data_router.get("/chunks/{project_id}")
 async def get_project_chunks(
     request: Request,
-    project_id: str,
+    project_id: int,
     page_no: int = Query(default=1, ge=1),
     page_size: int = Query(default=50, ge=1, le=100)
 ):
@@ -249,7 +262,7 @@ async def get_project_chunks(
     )
 
     chunks = await chunk_model.get_poject_chunks(
-        project_id=project.id,
+        project_id=project.project_id,
         page_no=page_no,
         page_size=page_size
     )

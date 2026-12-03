@@ -4,6 +4,14 @@ import os
 from langchain_community.document_loaders import TextLoader,PyMuPDFLoader
 from models import ProcessingEnum
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from typing import List
+from dataclasses import dataclass
+from models import ProcessingEnum
+
+@dataclass
+class Document:
+    page_content: str
+    metadata: dict
 
 # The RecursiveCharacterTextSplitter is a LangChain tool that splits long text into smaller chunks
 #  while trying to preserve the meaning and structure of the text.
@@ -64,6 +72,34 @@ class ProcessController(BaseController):
 
         chunks=text_splitter.create_documents(file_content_texts,
                                             metadatas=file_content_metadata)
+
+        return chunks
+
+    def process_simpler_splitter(self, texts: List[str], metadatas: List[dict], chunk_size: int, splitter_tag: str="\n"):
+        
+        full_text = " ".join(texts)
+
+        # split by splitter_tag
+        lines = [ doc.strip() for doc in full_text.split(splitter_tag) if len(doc.strip()) > 1 ]
+
+        chunks = []
+        current_chunk = ""
+
+        for line in lines:
+            current_chunk += line + splitter_tag
+            if len(current_chunk) >= chunk_size:
+                chunks.append(Document(
+                    page_content=current_chunk.strip(),
+                    metadata={}
+                ))
+
+                current_chunk = ""
+
+        if len(current_chunk) >= 0:
+            chunks.append(Document(
+                page_content=current_chunk.strip(),
+                metadata={}
+            ))
 
         return chunks
 
