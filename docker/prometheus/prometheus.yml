@@ -3,27 +3,24 @@ global:
   evaluation_interval: 15s
 
 scrape_configs:
-  - job_name: 'fastapi'
+  - job_name: "fastapi"
+    metrics_path: "/TrhBVe_m5gg2002_E5VVqS"
     static_configs:
-      - targets: ['fastapi:8000']
-    # المسار اللي Prometheus هيطلب منه الـ Metrics بدل المسار الافتراضي /metrics
-    metrics_path: '/TrhBVe_m5gg2002_E5VVqS'
+      - targets: ["fastapi:8000"]
 
-  - job_name: 'postgres'
+  - job_name: "postgres"
     static_configs:
-                # service:porttocallit
-      - targets: ['postgres-exporter:9187]
+      - targets: ["postgres-exporter:9187"]
 
-
-  - job_name: 'prometheus'
+  - job_name: "prometheus"
     static_configs:
-      - targets: ['localhost:9090']
+      - targets: ["localhost:9090"]
 
-  - job_name: 'qdrant'
+  - job_name: "qdrant"
+    metrics_path: "/metrics"
     static_configs:
-      - targets: ['qdrant:6333']
-    metrics_path: '/metrics'
+      - targets: ["qdrant:6333"]
 
-  - job_name: 'node-exporter'
+  - job_name: "node-exporter"
     static_configs:
-      - targets: ['node-exporter:9100']
+      - targets: ["node-exporter:9100"]
