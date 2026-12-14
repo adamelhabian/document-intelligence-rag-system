@@ -1,5 +1,6 @@
+
 services:
-  # fastapi application not a builted image , we need to build this img
+  # FastAPI application
   fastapi:
     build:
       context: ..
@@ -18,7 +19,7 @@ services:
     env_file:
       - ./env/.env.app
 
-    # nginx service recieve request and then send it to backend
+  # Nginx reverse proxy
   nginx:
     image: nginx:stable-alpine3.20-perl
     container_name: nginx
@@ -32,14 +33,13 @@ services:
       - backend
     restart: always
 
-  # postgress sql (pgvector)
+  # PostgreSQL with PGVector
   pgvector:
     image: pgvector/pgvector:0.8.7-pg19-trixie
     container_name: pgvector
     ports:
       - "5433:5432"
     volumes:
-      # /var/lib/postgresql/data هو الـ default data directory في PostgreSQL Docker official image.
       - pgvector:/var/lib/postgresql
     env_file:
       - ./env/.env.postgres
@@ -53,7 +53,7 @@ services:
       retries: 5
       start_period: 10s
 
-  # # qdrant (vectordb)
+  # Qdrant (optional vector database)
   # qdrant:
   #   image: qdrant/qdrant:v1.20.3
   #   container_name: qdrant
@@ -66,17 +66,14 @@ services:
   #     - backend
   #   restart: always
 
-  # prometheus monitoring -> monitoring system track performance, time , connection of services
+  # Prometheus monitoring
   prometheus:
     image: prom/prometheus:v3.16.0
     container_name: prometheus
     ports:
       - "9090:9090"
     volumes:
-      # named volume to save data permentantly
       - prometheus_data:/prometheus
-      # bind mount to connect file of folder in my device with the container -> give the container the settings file
-      # override the defult configration of this service
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
     networks:
       - backend
@@ -88,7 +85,7 @@ services:
       - "--web.console.templates=/etc/prometheus/consoles"
       - "--web.enable-lifecycle"
 
-  # grafana dashboard -> visualize metrices values
+  # Grafana dashboard
   grafana:
     image: grafana/grafana:13.3.2-ubuntu
     container_name: grafana
@@ -104,8 +101,7 @@ services:
       - backend
     restart: always
 
-  # Node Exporter for system metrics -> monitor my device resources like cpu , ram , disk , network
-  # then give it to prometheus to save it and prometheus make grafana visualize it
+  # Node Exporter
   node-exporter:
     image: prom/node-exporter:v1.9.1
     container_name: node-exporter
@@ -124,9 +120,7 @@ services:
       - backend
     restart: always
 
-  #   PostgreSQL Exporter for Postgres metrics ->gain all info about metrics of postgresssql database and return it in forma
-  #  prometheus can read
-
+  # PostgreSQL Exporter
   postgres-exporter:
     image: prometheuscommunity/postgres-exporter:v0.21.1
     container_name: postgres-exporter
@@ -134,7 +128,6 @@ services:
       - "9187:9187"
     env_file:
       - ./env/.env.postgres-exporter
-      # can't be run without pgvector service run first
     depends_on:
       - pgvector
     networks:
