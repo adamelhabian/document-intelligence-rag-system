@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>Document Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" data-page="dashboard" aria-label="Document Intelligence home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"/><path d="M14 3.75v4h4M8.5 12h7M8.5 15.5h7"/></svg>
+          </span>
+          <span><strong>DocuMind</strong><small>DOCUMENT INTELLIGENCE</small></span>
+        </a>
+
+        <div class="nav-caption">WORKSPACE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-link active" data-page="dashboard"><span class="nav-icon" data-icon="grid"></span>Overview</button>
+          <button class="nav-link" data-page="documents"><span class="nav-icon" data-icon="files"></span>Documents</button>
+          <button class="nav-link" data-page="ask"><span class="nav-icon" data-icon="message"></span>Ask documents</button>
+          <button class="nav-link" data-page="search"><span class="nav-icon" data-icon="search"></span>Semantic search</button>
+          <button class="nav-link" data-page="chunks"><span class="nav-icon" data-icon="layers"></span>Chunks explorer</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-tip">
+            <span class="tip-icon" data-icon="spark"></span>
+            <strong>Your knowledge, in context.</strong>
+            <p>Upload a document to start asking better questions.</p>
+            <button class="text-button" data-page="documents">Add a document <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="sidebar-user">
+            <span class="avatar">D</span>
+            <span><strong>Workspace</strong><small>Private project</small></span>
+            <span class="status-dot" title="Local workspace"></span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu icon-button" id="menu-toggle" aria-label="Open navigation"><span data-icon="menu"></span></button>
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-separator">/</span><strong id="page-breadcrumb">Overview</strong></div>
+          <div class="topbar-actions">
+            <label class="project-control">
+              <span>Project</span>
+              <input type="number" id="project-id" min="1" step="1" value="1" aria-label="Project ID">
+            </label>
+            <button class="icon-button settings-button" id="settings-button" aria-label="API settings" title="API settings"><span data-icon="settings"></span></button>
+          </div>
+        </header>
+
+        <section class="page-content" id="page-content" aria-live="polite"></section>
+      </main>
+    </div>
+
+    <div class="toast-region" id="toast-region" aria-live="assertive" aria-atomic="true"></div>
+    <dialog class="settings-dialog" id="settings-dialog">
+      <form method="dialog" id="settings-form">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">CONNECTION</span><h2>API settings</h2></div>
+          <button class="icon-button" value="cancel" aria-label="Close settings"><span data-icon="close"></span></button>
+        </div>
+        <label class="field-label" for="api-base">FastAPI base URL</label>
+        <input class="text-input" id="api-base" name="api-base" type="url" required>
+        <p class="field-hint">Use the same origin as this app when your host proxies <code>/api/v1</code> to FastAPI.</p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" value="cancel">Cancel</button>
+          <button class="button button-primary" id="save-settings" value="default">Save settings</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
