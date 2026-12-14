@@ -271,7 +271,16 @@ async def get_project_chunks(
         "project_id": project_id,
         "count": len(chunks),
         "chunks": [
-            chunk.model_dump(mode="json", by_alias=True)
+            {
+                "chunk_id": chunk.chunk_id,
+                "chunk_text": chunk.chunk_text,
+                "chunk_metadata": chunk.chunk_metadata,
+                "chunk_order": chunk.chunk_order,
+                "chunk_project_id": chunk.chunk_project_id,
+                "chunk_asset_id": chunk.chunk_asset_id,
+                "created_at": chunk.created_at.isoformat() if chunk.created_at else None,
+                "updated_at": chunk.updated_at.isoformat() if chunk.updated_at else None
+            }
             for chunk in chunks
         ]
     }

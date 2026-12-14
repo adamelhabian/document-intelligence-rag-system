@@ -37,7 +37,7 @@ services:
     image: pgvector/pgvector:0.8.7-pg19-trixie
     container_name: pgvector
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       # /var/lib/postgresql/data هو الـ default data directory في PostgreSQL Docker official image.
       - pgvector:/var/lib/postgresql
@@ -53,20 +53,20 @@ services:
       retries: 5
       start_period: 10s
 
-  # qdrant (vectordb)
-  qdrant:
-    image: qdrant/qdrant:v1.20.3
-    container_name: qdrant
-    ports:
-      - "6333:6333"
-      - "6334:6334"
-    volumes:
-      - qdrant_data:/qdrant/storage
-    networks:
-      - backend
-    restart: always
+  # # qdrant (vectordb)
+  # qdrant:
+  #   image: qdrant/qdrant:v1.20.3
+  #   container_name: qdrant
+  #   ports:
+  #     - "6333:6333"
+  #     - "6334:6334"
+  #   volumes:
+  #     - qdrant_data:/qdrant/storage
+  #   networks:
+  #     - backend
+  #   restart: always
 
-    # prometheus monitoring -> monitoring system track performance, time , connection of services
+  # prometheus monitoring -> monitoring system track performance, time , connection of services
   prometheus:
     image: prom/prometheus:v3.16.0
     container_name: prometheus
